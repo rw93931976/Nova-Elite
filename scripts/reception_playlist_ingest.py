@@ -191,7 +191,24 @@ def main() -> int:
         return 0
 
     video = video_for_row(row["id"]) if args.try_vision else None
-    if video and VISION_SCRIPT.is_file() and os.getenv("OPENAI_API_KEY"):
+    if args.try_vision and not video:
+        subprocess.run(
+            [
+                sys.executable,
+                str(REPO / "scripts" / "reception_vision_ingest.py"),
+                "--id",
+                str(row["id"]),
+                "--fetch",
+                "--title",
+                row["title"],
+            ],
+            check=False,
+            env=os.environ.copy(),
+        )
+        save_state({"last_id": row["id"]})
+        print(f"Vision ingest (fetch+analyze) for #{row['id']}")
+        return 0
+    if video and (REPO / "scripts" / "reception_vision_ingest.py").is_file() and os.getenv("OPENAI_API_KEY"):
         subprocess.run(
             [
                 sys.executable,
@@ -205,9 +222,8 @@ def main() -> int:
             ],
             check=False,
         )
-        bump_vision_progress(1)
         save_state({"last_id": row["id"]})
-        print(f"Vision ingest attempted for #{row['id']}")
+        print(f"Vision ingest for #{row['id']}")
         return 0
 
     tx = transcript_for_row(row["id"])

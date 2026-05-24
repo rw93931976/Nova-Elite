@@ -3,6 +3,12 @@ import { Home, Target, Layers, Settings, RotateCcw, GraduationCap } from 'lucide
 import type { DashboardPageId } from './types';
 import { DASHBOARD_SECTIONS } from './types';
 import { useDashboardState } from './hooks/useDashboardState';
+import { useStudyProgress } from './hooks/useStudyProgress';
+import {
+  deriveAutonomyProgress,
+  deriveFeatureProgress,
+  mergeItemProgress,
+} from './utils/deriveCapabilityProgress';
 import { HomePage } from './pages/HomePage';
 import { StudyPage } from './pages/StudyPage';
 import { AutonomyPage } from './pages/AutonomyPage';
@@ -48,6 +54,7 @@ export const ControlRoomShell: React.FC<ControlRoomShellProps> = props => {
   const [page, setPage] = useState<DashboardPageId>('home');
   const [clock, setClock] = useState(new Date().toLocaleString());
   const dashboard = useDashboardState();
+  const study = useStudyProgress();
   const [coarseNav, setCoarseNav] = useState(false);
 
   useEffect(() => {
@@ -71,6 +78,11 @@ export const ControlRoomShell: React.FC<ControlRoomShellProps> = props => {
   const mobileNavItems = coarseNav ? NAV.filter(item => MOBILE_NAV_IDS.includes(item.id)) : NAV;
 
   const statusWithClock = { ...props.status, currentTime: clock };
+
+  const liveAutonomy = deriveAutonomyProgress(study.snapshot, statusWithClock, props.lastError);
+  const liveFeatures = deriveFeatureProgress(study.snapshot, statusWithClock);
+  const liveItems = mergeItemProgress(liveFeatures, liveAutonomy);
+  const metricsLive = Boolean(study.snapshot?.progress?.summary || study.snapshot?.snapshot_at);
 
   const showSecondReview =
     (page === 'autonomy' || page === 'features') &&
@@ -104,19 +116,21 @@ export const ControlRoomShell: React.FC<ControlRoomShellProps> = props => {
       case 'autonomy':
         return (
           <AutonomyPage
-            autonomyProgress={dashboard.state.autonomyProgress}
-            itemProgress={dashboard.state.itemProgress}
+            autonomyProgress={metricsLive ? liveAutonomy : dashboard.state.autonomyProgress}
+            itemProgress={metricsLive ? liveItems : dashboard.state.itemProgress}
             onLevelChange={dashboard.setLevelProgress}
             onItemChange={dashboard.setItemProgress}
+            wiredLive={metricsLive}
           />
         );
       case 'features':
         return (
           <FeatureGroupsPage
-            featureProgress={dashboard.state.featureProgress}
-            itemProgress={dashboard.state.itemProgress}
+            featureProgress={metricsLive ? liveFeatures : dashboard.state.featureProgress}
+            itemProgress={metricsLive ? liveItems : dashboard.state.itemProgress}
             onGroupChange={dashboard.setFeatureGroupProgress}
             onItemChange={dashboard.setItemProgress}
+            wiredLive={metricsLive}
           />
         );
       case 'settings':
