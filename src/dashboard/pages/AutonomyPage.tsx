@@ -8,6 +8,7 @@ interface AutonomyPageProps {
   itemProgress: Record<string, number>;
   onLevelChange: (level: number, value: number, emitReview?: boolean) => void;
   onItemChange: (itemId: string, value: number, reviewLabel?: string, emitReview?: boolean) => void;
+  wiredLive?: boolean;
 }
 
 export const AutonomyPage: React.FC<AutonomyPageProps> = ({
@@ -15,13 +16,17 @@ export const AutonomyPage: React.FC<AutonomyPageProps> = ({
   itemProgress,
   onLevelChange,
   onItemChange,
+  wiredLive = false,
 }) => (
   <div className="control-room-page">
     <header className="control-room-page__hero">
       <div>
         <p className="control-room-eyebrow">Sovereign agency</p>
         <h1 className="control-room-title">Autonomy</h1>
-        <p className="control-room-version">Levels 0–10 · {AUTONOMY_SOURCE}</p>
+        <p className="control-room-version">
+          Levels 0–10 · {AUTONOMY_SOURCE}
+          {wiredLive ? ' · Live from SSU + infra' : ''}
+        </p>
       </div>
     </header>
 
@@ -42,6 +47,7 @@ export const AutonomyPage: React.FC<AutonomyPageProps> = ({
               value={levelValue}
               onChange={v => onLevelChange(level.level, v, false)}
               onValueSettled={v => onLevelChange(level.level, v, true)}
+              wiredLive={wiredLive}
             />
             <div className="level-items">
               {level.items.map(item => (
@@ -52,6 +58,7 @@ export const AutonomyPage: React.FC<AutonomyPageProps> = ({
                   value={itemProgress[item.id] ?? levelValue}
                   onChange={v => onItemChange(item.id, v, item.label, false)}
                   onValueSettled={v => onItemChange(item.id, v, item.label, true)}
+                  wiredLive={wiredLive}
                 />
               ))}
             </div>

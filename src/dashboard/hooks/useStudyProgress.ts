@@ -10,6 +10,9 @@ export interface SsuProgressSummary {
   business: SsuTrackSummary;
   search: SsuTrackSummary;
   emotion: SsuTrackSummary;
+  reception?: SsuTrackSummary;
+  vision?: SsuTrackSummary;
+  sandbox?: { posts_approved?: number };
 }
 
 export interface SsuStudyEntry {

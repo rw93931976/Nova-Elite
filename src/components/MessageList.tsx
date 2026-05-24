@@ -31,7 +31,7 @@ export const MessageList: React.FC<MessageListProps> = ({ messages }) => {
                                 }`}
                         >
                             <div className="text-[9px] font-black uppercase tracking-[0.3em] opacity-40 mb-1.5">
-                                {msg.from === 'user' ? 'Ray' : 'Nova'}
+                                {msg.from === 'user' ? 'Ray' : 'Kate'}
                             </div>
                             <div className="text-[14px] font-bold leading-relaxed tracking-tight font-inter">
                                 {msg.content}

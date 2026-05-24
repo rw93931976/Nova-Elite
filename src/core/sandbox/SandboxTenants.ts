@@ -26,11 +26,12 @@ export const SANDBOX_TRAINING_TENANTS: SandboxTenant[] = [
   {
     id: 'rons-art',
     displayName: "Ron's Art",
-    purpose: 'Art brand — visual work, commissions, gallery-style presence.',
+    purpose: 'Ron\'s art — print sales (Ray operates the business; Ron is the artist).',
     platforms: SANDBOX_PLATFORMS,
     brainPath: 'nova-data/sandbox/tenants/rons-art/BRAIN.md',
-    voiceNotes: 'Warm, visual, story-forward. Let the work lead; minimal hard sell.',
-    offerSummary: 'Original art, commissions, and curated pieces for collectors and spaces.',
+    voiceNotes: 'Warm, visual, story-forward. Ron\'s blurbs and stories — not Ray\'s. Minimal hard sell.',
+    offerSummary:
+      'POD stretched canvas (16×20, 24×36, 30×40) + optional framed upsell. Existing Etsy; jazz LE only if Ron approves.',
   },
 ];
 

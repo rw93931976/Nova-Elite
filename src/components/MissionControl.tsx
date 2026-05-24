@@ -33,7 +33,7 @@ export const MissionControl: React.FC<MissionControlProps> = ({ status, onToggle
                         <div className="absolute -top-2 -right-2 bg-emerald-500 w-4 h-4 rounded-full border-4 border-[#030712] shadow-lg shadow-emerald-500/50" />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-black italic tracking-tighter uppercase text-white leading-none mb-1">Nova Elite v11.0</h1>
+                        <h1 className="text-3xl font-black italic tracking-tighter uppercase text-white leading-none mb-1">Kate v11.0</h1>
                         <p className="text-[10px] font-black tracking-[0.4em] uppercase text-cyan-400/60 flex items-center gap-2">
                             Sovereign Autonomy Manifest: <span className="text-white">Level {status.level} Mastery</span>
                         </p>

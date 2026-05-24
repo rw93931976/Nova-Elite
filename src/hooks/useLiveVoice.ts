@@ -8,7 +8,12 @@ import {
   type RemoteTrack,
   type RemoteTrackPublication,
 } from 'livekit-client';
-import { readStoredUiVolume, uiVolumeToElementVolume, uiVolumeToGain } from './voiceVolume';
+import {
+  readStoredUiVolume,
+  uiVolumeToElementVolume,
+  uiVolumeToGain,
+  VOLUME_STORAGE_KEY,
+} from './voiceVolume';
 
 const LIVEKIT_URL =
   import.meta.env.VITE_LIVEKIT_URL || 'wss://nova-2fds3yq3.livekit.cloud';
@@ -160,7 +165,7 @@ export const useLiveVoice = (_core?: unknown) => {
   const setVolume = useCallback(
     (val: number) => {
       setVolumeState(val);
-      localStorage.setItem('nova_voice_volume', val.toString());
+      localStorage.setItem(VOLUME_STORAGE_KEY, val.toString());
       applyOutputVolume(val);
     },
     [applyOutputVolume],
