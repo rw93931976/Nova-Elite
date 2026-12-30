@@ -76,6 +76,12 @@ export const StudyLiveScorecard: React.FC<StudyLiveScorecardProps> = ({
           accent="amber"
         />
         <TrackBar
+          label="Reception core"
+          done={summary?.reception?.done ?? 0}
+          total={summary?.reception?.total ?? 20}
+          accent="emerald"
+        />
+        <TrackBar
           label="Emotional (EQ rotation)"
           done={summary?.emotion?.done ?? 0}
           total={summary?.emotion?.total ?? 6}

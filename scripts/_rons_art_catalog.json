@@ -1,0 +1,60 @@
+{
+  "tenant_id": "rons-art",
+  "originals_path": "C:\\Windows.old\\Users\\Raymond\\Desktop\\My Working Files\\Ron\\Rons Pics\\Originals",
+  "masters_status": "email_images_only_pending_thumb_drive_full_res",
+  "listing_images": {
+    "etsy": "no_watermark_1500px_mockups_ai_lifestyle_ok",
+    "masters_never_on_etsy": true,
+    "printify_from_full_res": true
+  },
+  "cataloged_at": "2026-05-24",
+  "product_model": "prints_only",
+  "product_notes": "Source JPGs are masters for POD prints — not selling originals. Ray operates; Ron is the artist.",
+  "pod_launch": {
+    "formats": [
+      "stretched_canvas_gallery_wrap_primary",
+      "framed_canvas_upsell_smaller_sizes"
+    ],
+    "sizes_inches": ["16x20", "24x36", "30x40"],
+    "exclude": ["8ft_install", "rolled_canvas_consumer", "originals"],
+    "hero_subjects": ["cityscapes", "abstract"],
+    "jazz_limited_edition": "pending_ron_decision",
+    "etsy_status": "store_exists_zero_sales",
+    "blurbs": "available_not_yet_ingested"
+  },
+  "piece_count": 31,
+  "notes": "Windows.old path — consider copying to permanent storage before OS cleanup.",
+  "pieces": [
+    { "n": 1, "file": "1. The City.jpg" },
+    { "n": 2, "file": "2. Queens Court.jpg" },
+    { "n": 3, "file": "3. Self Portrait.jpg" },
+    { "n": 4, "file": "4. The Maze.jpg" },
+    { "n": 5, "file": "5. Grandfather Clock.jpg" },
+    { "n": 6, "file": "6. City, Year 2010 Arrangement.jpg" },
+    { "n": 7, "file": "7. City With Blue Sky.jpg" },
+    { "n": 8, "file": "8. Study of the Impossible Structure.jpg" },
+    { "n": 9, "file": "9. Jazz.jpg" },
+    { "n": 10, "file": "10. Twentieth Century Nervous Condition.jpg" },
+    { "n": 11, "file": "11. Court Jester.jpg" },
+    { "n": 12, "file": "12. City in Green.jpg" },
+    { "n": 13, "file": "13. The Concert.jpg" },
+    { "n": 14, "file": "14. People in Dimension.jpg" },
+    { "n": 15, "file": "15. Valued Time.jpg" },
+    { "n": 16, "file": "16. Obstruction of a Paranoids Dream.jpg" },
+    { "n": "17A", "file": "17A. Drummer.jpg", "series": "jazz musicians" },
+    { "n": "17B", "file": "17B. Lead Guitar.jpg", "series": "jazz musicians" },
+    { "n": "17C", "file": "17C. Bass Guitar.jpg", "series": "jazz musicians" },
+    { "n": "17D", "file": "17D. Piano.jpg", "series": "jazz musicians" },
+    { "n": "17E", "file": "17E. Trumpet.jpg", "series": "jazz musicians" },
+    { "n": "17F", "file": "17F. Trombone.jpg", "series": "jazz musicians" },
+    { "n": "17G", "file": "17G. Saxophone.jpg", "series": "jazz musicians" },
+    { "n": "17H", "file": "17H. Clarinet.jpg", "series": "jazz musicians" },
+    { "n": 18, "file": "18. Homage to the Line.jpg" },
+    { "n": 19, "file": "19. Accurately Inaccurate.jpg" },
+    { "n": 20, "file": "20. Twin City.jpg" },
+    { "n": 21, "file": "21. Bonnie.jpg" },
+    { "n": 22, "file": "22. Bonnie Poster.jpg" },
+    { "n": 23, "file": "23. City Windows.jpg" },
+    { "n": 24, "file": "24. Skyscrapers.jpg" }
+  ]
+}

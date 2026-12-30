@@ -69,6 +69,8 @@ const schoolingStatePath = path.join(repoRoot, 'nova-data', 'schooling_state.jso
 
 const ssuBusinessPath = path.join(repoRoot, 'nova-data', 'library', 'SSU_Business_Courses.md');
 
+const ssuReceptionPath = path.join(repoRoot, 'nova-data', 'library', 'SSU_Reception_Courses.md');
+
 const aeoDailyPath = path.join(repoRoot, 'nova-data', 'library', 'SSU_AEO_SEO_Daily.md');
 
 const eqDirectionsPath = path.join(repoRoot, 'nova-data', 'teaching', 'emotional_training_directions.md');
@@ -109,7 +111,15 @@ const EMOTION_SUBJECTS = [
 
     'Handling: De-escalation',
 
+    'Handling: De-escalation of Anger & Frantic Calls',
+
+    'Sincerity vs. Robotic Empathy',
+
     'Conversational: Natural Prosody',
+
+    'Trades Reception EQ: Detect frantic vs angry — pace and word choice',
+
+    'Trades Reception EQ: Service-professional warmth without assistant closers',
 
 ];
 
@@ -121,9 +131,15 @@ const CUSTOMER_EQ_INSTRUCTION =
 
     'AI CONTROL: Study for future customer-facing emotion detection and high-EQ handling. Follow Emotional Training Directions.';
 
+const RECEPTION_INSTRUCTION =
+
+    'TRADES RECEPTION CORE: Customer-facing phone/chat for HVAC/plumbing/electrical SMB. Intake scripts, after-hours capture, quote boundaries, escalation to owner, angry-caller de-escalation. NOT founder partner EQ. Follow Emotional Training Directions for customer tone. End with a do-this / never-do-this checklist.';
+
 function emotionInstruction(subject) {
 
     if (subject.startsWith('Partner EQ:')) return FOUNDER_EQ_INSTRUCTION;
+
+    if (subject.startsWith('Trades Reception EQ:')) return RECEPTION_INSTRUCTION;
 
     if (
 
@@ -275,7 +291,17 @@ function loadSubjects(track) {
 
     if (fromSpaces.length) return fromSpaces;
 
-    const local = track === 'business' ? ssuBusinessPath : aeoDailyPath;
+    const local =
+
+        track === 'business'
+
+            ? ssuBusinessPath
+
+            : track === 'reception'
+
+              ? ssuReceptionPath
+
+              : aeoDailyPath;
 
     return parseBulletSubjects(local);
 
@@ -539,7 +565,35 @@ function pickStudyForSession() {
 
 
 
-    if (businessCount % 6 === 0) {
+    if (businessCount % 2 === 0) {
+
+        const receptionSubjects = loadSubjects('reception');
+
+        return {
+
+            slot: 'business-reception',
+
+            type: 'Reception',
+
+            subject: nextSequentialSubject(
+
+                receptionSubjects,
+
+                'ssu_reception_index',
+
+                'Trades Reception: After-hours intake and lead capture'
+
+            ),
+
+            instruction: RECEPTION_INSTRUCTION,
+
+        };
+
+    }
+
+
+
+    if (businessCount % 4 === 0) {
 
         const eqIdx = Number.isInteger(state.eq_index) ? state.eq_index : 0;
 
@@ -669,7 +723,7 @@ async function performStudy(study) {
 
         RESEARCH_CONTEXT: ${study.instruction}
 
-        ${study.type === 'Emotion' && fs.existsSync(eqDirectionsPath) ? `EQ_DIRECTIVES: ${fs.readFileSync(eqDirectionsPath, 'utf8')}` : ''}
+        ${(study.type === 'Emotion' || study.type === 'Reception') && fs.existsSync(eqDirectionsPath) ? `EQ_DIRECTIVES: ${fs.readFileSync(eqDirectionsPath, 'utf8')}` : ''}
 
         
 
@@ -749,7 +803,7 @@ function archiveToFile(filePath, subject, content) {
 
 function spacesGroupForStudy(study) {
 
-    if (study.type === 'Emotion') return 'eq';
+    if (study.type === 'Emotion' || study.type === 'Reception') return study.type === 'Reception' ? 'reception' : 'eq';
 
     if (study.type === 'Search') return 'research';
 
@@ -893,6 +947,8 @@ async function recordStudyProgress(study, spacesKey, contentSnippet) {
 
     const searchTotal = loadSubjects('search').length;
 
+    const receptionTotal = loadSubjects('reception').length;
+
     const bizDone = new Set(
 
         progress.completed.filter((c) => c.type === 'Business').map((c) => c.subject)
@@ -911,6 +967,12 @@ async function recordStudyProgress(study, spacesKey, contentSnippet) {
 
     ).size;
 
+    const receptionDone = new Set(
+
+        progress.completed.filter((c) => c.type === 'Reception').map((c) => c.subject)
+
+    ).size;
+
 
 
     progress.summary = {
@@ -920,6 +982,10 @@ async function recordStudyProgress(study, spacesKey, contentSnippet) {
         search: { done: searchDone, total: searchTotal, remaining: Math.max(0, searchTotal - searchDone) },
 
         emotion: { done: eqDone, total: EMOTION_SUBJECTS.length },
+
+        reception: { done: receptionDone, total: receptionTotal, remaining: Math.max(0, receptionTotal - receptionDone) },
+
+        vision: progress.summary?.vision || { done: 0, total: 0 },
 
     };
 
@@ -931,7 +997,7 @@ async function recordStudyProgress(study, spacesKey, contentSnippet) {
 
     log(
 
-        `Progress: business ${bizDone}/${bizTotal}, AEO ${searchDone}/${searchTotal}, EQ ${eqDone}/${EMOTION_SUBJECTS.length}`
+        `Progress: business ${bizDone}/${bizTotal}, AEO ${searchDone}/${searchTotal}, EQ ${eqDone}/${EMOTION_SUBJECTS.length}, reception ${receptionDone}/${receptionTotal}`
 
     );
 

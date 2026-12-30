@@ -8,6 +8,7 @@ interface FeatureGroupsPageProps {
   itemProgress: Record<string, number>;
   onGroupChange: (groupId: string, value: number, emitReview?: boolean) => void;
   onItemChange: (itemId: string, value: number, reviewLabel?: string, emitReview?: boolean) => void;
+  wiredLive?: boolean;
 }
 
 export const FeatureGroupsPage: React.FC<FeatureGroupsPageProps> = ({
@@ -15,13 +16,16 @@ export const FeatureGroupsPage: React.FC<FeatureGroupsPageProps> = ({
   itemProgress,
   onGroupChange,
   onItemChange,
+  wiredLive = false,
 }) => (
   <div className="control-room-page">
     <header className="control-room-page__hero">
       <div>
         <p className="control-room-eyebrow">Capability map</p>
         <h1 className="control-room-title">Features</h1>
-        <p className="control-room-version">Guideline: NOVA_ADVANCED_FEATURES — activation 0–100</p>
+        <p className="control-room-version">
+          NOVA_ADVANCED_FEATURES — {wiredLive ? 'live from SSU + infra' : 'activation 0–100'}
+        </p>
       </div>
     </header>
 
@@ -41,6 +45,7 @@ export const FeatureGroupsPage: React.FC<FeatureGroupsPageProps> = ({
               value={groupValue}
               onChange={v => onGroupChange(group.id, v, false)}
               onValueSettled={v => onGroupChange(group.id, v, true)}
+              wiredLive={wiredLive}
             />
             <div className="level-items">
               {group.items.map(item => (
@@ -52,6 +57,7 @@ export const FeatureGroupsPage: React.FC<FeatureGroupsPageProps> = ({
                   value={itemProgress[item.id] ?? groupValue}
                   onChange={v => onItemChange(item.id, v, item.label, false)}
                   onValueSettled={v => onItemChange(item.id, v, item.label, true)}
+                  wiredLive={wiredLive}
                 />
               ))}
             </div>

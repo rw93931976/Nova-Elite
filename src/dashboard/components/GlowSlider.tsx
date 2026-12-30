@@ -11,6 +11,7 @@ interface GlowSliderProps {
   disabled?: boolean;
   onValueSettled?: (value: number) => void;
   touchAdjustable?: boolean;
+  wiredLive?: boolean;
 }
 
 export const GlowSlider: React.FC<GlowSliderProps> = ({
@@ -22,6 +23,7 @@ export const GlowSlider: React.FC<GlowSliderProps> = ({
   disabled = false,
   onValueSettled,
   touchAdjustable = false,
+  wiredLive = false,
 }) => {
   const { rgb, glow } = useMemo(() => spectrumColor(value), [value]);
   const trackBg = useMemo(() => spectrumGradient(value), [value]);
@@ -36,6 +38,7 @@ export const GlowSlider: React.FC<GlowSliderProps> = ({
       onValueSettled={onValueSettled}
       disabled={disabled}
       touchAdjustable={touchAdjustable}
+      wiredLive={wiredLive}
       rowClassName="nova-slider-row nova-slider-row--glow"
       valueClassName="nova-slider-row__value nova-slider-row__value--glow"
       valueStyle={{ color: rgb, textShadow: glow }}

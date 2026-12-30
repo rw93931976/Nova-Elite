@@ -4,6 +4,8 @@ import { useLiveVoice } from './hooks/useLiveVoice';
 import { ControlRoomShell } from './dashboard/ControlRoomShell';
 import { NovaCore } from './core/NovaCore';
 
+import { VOLUME_STORAGE_KEY } from './hooks/voiceVolume';
+
 const CURRENT_VERSION = '1.14.0 Kate — Control Room';
 
 function App() {
@@ -20,7 +22,7 @@ function App() {
     );
     if (!confirmed) return;
     try {
-      const savedVolume = localStorage.getItem('nova_voice_volume');
+      const savedVolume = localStorage.getItem(VOLUME_STORAGE_KEY);
       if ('serviceWorker' in navigator) {
         const registrations = await navigator.serviceWorker.getRegistrations();
         for (const reg of registrations) await reg.unregister();
@@ -31,7 +33,7 @@ function App() {
       }
       localStorage.clear();
       sessionStorage.clear();
-      if (savedVolume) localStorage.setItem('nova_voice_volume', savedVolume);
+      if (savedVolume) localStorage.setItem(VOLUME_STORAGE_KEY, savedVolume);
       window.location.href = `${window.location.origin}?t=${Date.now()}`;
     } catch {
       window.location.reload();

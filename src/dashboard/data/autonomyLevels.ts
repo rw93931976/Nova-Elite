@@ -1,7 +1,7 @@
 import type { AutonomyLevelDef } from '../types';
 
 /** Source: Sovereign Autonomy Manifest v2.2 / v3.0 roadmap */
-export const AUTONOMY_SOURCE = 'Sovereign Autonomy Manifest v2.2';
+export const AUTONOMY_SOURCE = 'Sovereign Autonomy Manifest v2.1';
 
 export const AUTONOMY_LEVELS: AutonomyLevelDef[] = [
   {

@@ -11,6 +11,8 @@ interface MetricControlProps {
   disabled?: boolean;
   /** Allow +/- adjustment on touch devices (e.g. volume). Default false = read-only on phone. */
   touchAdjustable?: boolean;
+  /** When true, display live derived score (no manual drag). */
+  wiredLive?: boolean;
   readOnlyHint?: string;
   valueClassName?: string;
   valueStyle?: React.CSSProperties;
@@ -32,7 +34,8 @@ export const MetricControl: React.FC<MetricControlProps> = ({
   onValueSettled,
   disabled = false,
   touchAdjustable = false,
-  readOnlyHint = 'System score — auto metrics when wired. Read-only on mobile.',
+  wiredLive = false,
+  readOnlyHint = 'Live score from schooling + infra — updates automatically.',
   valueClassName = 'nova-slider-row__value',
   valueStyle,
   trackStyle,
@@ -41,7 +44,7 @@ export const MetricControl: React.FC<MetricControlProps> = ({
 }) => {
   const coarse = useCoarsePointer();
   const pct = Math.round(value);
-  const readOnly = coarse && !touchAdjustable;
+  const readOnly = wiredLive || (coarse && !touchAdjustable);
 
   const bump = useCallback(
     (delta: number) => {

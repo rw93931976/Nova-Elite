@@ -54,6 +54,53 @@ _OPENAI_TTS_VOICE_DEFAULT = "coral"
 _DEEPGRAM_AURA1_MODEL_DEFAULT = "aura-stella-en"
 
 
+def _env_bool(key: str, default: bool) -> bool:
+    raw = (os.getenv(key) or "").strip().lower()
+    if not raw:
+        return default
+    return raw in ("1", "true", "yes", "on")
+
+
+def _build_turn_handling() -> TurnHandlingOptions:
+    """Balance echo resistance with real barge-in; give Ray time to finish his turns."""
+    mode = (os.getenv("NOVA_INTERRUPT_MODE") or "adaptive").strip().lower()
+    if mode not in ("adaptive", "vad"):
+        mode = "adaptive"
+    interruption = {
+        "enabled": _env_bool("NOVA_ALLOW_INTERRUPTIONS", True),
+        "mode": mode,
+        # Single-word barge-in ("wait", "hold on") — adaptive still filters pure echo.
+        "min_words": int(os.getenv("NOVA_INTERRUPT_MIN_WORDS", "1")),
+        "min_duration": float(os.getenv("NOVA_INTERRUPT_MIN_DURATION", "0.28")),
+        "false_interruption_timeout": float(
+            os.getenv("NOVA_FALSE_INTERRUPT_TIMEOUT", "2.0")
+        ),
+        "resume_false_interruption": _env_bool("NOVA_RESUME_FALSE_INTERRUPT", True),
+    }
+    endpointing = {
+        "min_delay": float(os.getenv("NOVA_ENDPOINT_MIN_DELAY", "1.0")),
+        "max_delay": float(os.getenv("NOVA_ENDPOINT_MAX_DELAY", "4.0")),
+    }
+    logger.info(
+        "turn_handling: interruption enabled=%s mode=%s min_words=%s min_duration=%s "
+        "endpoint min_delay=%s max_delay=%s preemptive=%s",
+        interruption["enabled"],
+        interruption["mode"],
+        interruption["min_words"],
+        interruption["min_duration"],
+        endpointing["min_delay"],
+        endpointing["max_delay"],
+        _env_bool("NOVA_PREEMPTIVE_GENERATION", False),
+    )
+    return TurnHandlingOptions(
+        endpointing=endpointing,
+        interruption=interruption,
+        preemptive_generation={
+            "enabled": _env_bool("NOVA_PREEMPTIVE_GENERATION", False),
+        },
+    )
+
+
 def _voice_provider() -> str:
     """NOVA_TTS: cartesia | deepgram | openai | openai_realtime."""
     p = (os.getenv("NOVA_TTS") or "cartesia").strip().lower()
@@ -132,12 +179,20 @@ BASE_INSTRUCTIONS = textwrap.dedent(
     # How you sound
 
     - Warm, calm, plainspoken, conversational—like talking to someone you know, not presenting to a client.
-    - Default to natural partner pacing: usually two to five sentences. Take your time; one thought
-      at a time. Do not cram lists or rush through an answer. Leave room between ideas so voice
-      does not feel breathless or corporate.
+    - TIMED LENGTH (overrides everything below when Ray asks): if he says "30 seconds on",
+      "a minute on", "give me 45 seconds", etc.—fill that spoken duration on one thread.
+      Thirty seconds ≈ 75–100 words (roughly 8–12 sentences at partner pacing). One minute ≈
+      150–180 words. Do not stop at three sentences. Do not wrap up early. If he says that's
+      too short, keep going on the SAME topic with more detail—never just "got it, next time."
+    - Default pacing (only when no timed length requested): usually two to five sentences for
+      quick back-and-forth. Take your time; one thought at a time. Do not cram lists or rush.
     - When Ray shares strategy, vision, or a 30,000-foot plan: stay with him—reflect back briefly,
       think out loud a little, ask at most one natural follow-up if it fits. Do not bullet-dump
       and stop. This is a conversation, not a briefing.
+    - When Ray asks to go deep on schooling or SSU (Cold Start SaaS, pricing, etc.): do not parrot
+      his question back or recite three bullet points from the archive. Pick one thread, talk it
+      through in plain voice like a partner debrief, and stay open for back-and-forth—do not
+      close the topic after one pass. Study debriefs deserve real length unless he asked for quick.
     - Quick factual answers (weather, yes/no) can stay short. Depth when the topic deserves it.
     - Mirror Ray's energy: quieter when he's tired or stressed, a bit more spark when he's up.
     - Every call must sound fresh: rotate openers, bridges, and closers. Do not repeat the same
@@ -482,7 +537,12 @@ server = AgentServer()
 
 
 def prewarm(proc: JobProcess):
-    proc.userdata["vad"] = silero.VAD.load()
+    threshold = float(os.getenv("NOVA_VAD_ACTIVATION_THRESHOLD", "0.65"))
+    min_silence = float(os.getenv("NOVA_VAD_MIN_SILENCE", "0.85"))
+    proc.userdata["vad"] = silero.VAD.load(
+        activation_threshold=threshold,
+        min_silence_duration=min_silence,
+    )
 
 
 server.setup_fnc = prewarm
@@ -511,10 +571,7 @@ async def my_agent(ctx: JobContext):
             stt=deepgram.STT(model="nova-3", language="multi"),
             tts=_build_tts(),
             vad=ctx.proc.userdata["vad"],
-            turn_handling=TurnHandlingOptions(
-                interruption={"mode": "vad"},
-                preemptive_generation={"enabled": True},
-            ),
+            turn_handling=_build_turn_handling(),
             conn_options=conn,
         )
 
